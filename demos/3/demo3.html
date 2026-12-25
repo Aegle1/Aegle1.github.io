@@ -209,7 +209,7 @@
         }
 
         function onImageLoadFailure() {
-            if (currentImage) closePhoto("Couldn’t open this photo. Try another 360° photo.");
+            if (currentImage) closePhoto("the photo format is not supported. Only jpeg with Google photosphere metadata is supported.");
         }
 
         function onImageLoading(percent) {
