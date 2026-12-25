@@ -15,7 +15,20 @@
     .container {
       display: flex;
       justify-content: center;
-      padding-top: 50px;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      padding-top: 32px;
+    }
+
+    #openPhoto {
+      background: #06c;
+      color: white;
+      font: inherit;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
     }
 
     .grid {
@@ -23,7 +36,7 @@
       grid-template-columns: repeat(auto-fit, 240px);
       gap: 48px;
       justify-content: center;
-      max-width: 90%;
+      width: 90%;
     }
 
     .grid img {
@@ -131,6 +144,8 @@
 </head>
 <body>
   <div class="container">
+    <button id="openPhoto" disabled>Open local JPEG</button>
+    <input id="photoFile" type="file" accept="image/jpeg,.jpg,.jpeg" hidden>
     <div class="grid" id="imageGrid"></div>
   </div>
 
@@ -163,6 +178,7 @@
         </div>
     </div>
 
+    <script src="../local-photo.js"></script>
     <script>
         const imageData = [
             "Castle",
@@ -194,19 +210,23 @@
         let currentImage;
         let loadImage;
 
+        function showPhoto(url) {
+            if (!loadImage) return;
+            currentImage = url;
+            modal.classList.add("open");
+            canvasElement.style.visibility = "hidden";
+            loadingText.textContent = "Loading...";
+            loadingText.style.display = "block";
+            loadImage(url);
+        }
+        const releasePhoto = setupLocalPhoto(showPhoto);
+
         // Populate grid
         imageData.forEach(image => {
             const img = document.createElement("img");
             img.src = "images/" + image + ".thumb.jpg";
             img.alt = image;
-            img.addEventListener("click", () => {
-                currentImage = "images/" + image + ".jpg";
-                loadImage(currentImage);
-                modal.classList.add("open");
-                canvasElement.style.visibility = "hidden";
-                loadingText.textContent = "Loading...";
-                loadingText.style.display = "block";
-            });
+            img.addEventListener("click", () => showPhoto("images/" + image + ".jpg"));
             grid.appendChild(img);
         });
     
@@ -255,11 +275,13 @@
 
         Module.onRuntimeInitialized = () => {
             loadImage = Module.cwrap("load_image", null, ["string"]);
+            document.getElementById("openPhoto").disabled = false;
         };
 
         closeBtn.addEventListener("click", () => {
             canvasElement.style.visibility = "hidden";
             modal.classList.remove("open");
+            releasePhoto();
             if (document.fullscreenElement) {
                 document.exitFullscreen();
             }
@@ -274,12 +296,7 @@
             }
         })
 
-        reloadBtn.addEventListener("click", function (e) {
-            canvasElement.style.visibility = "hidden";
-            loadingText.textContent = "Loading...";
-            loadingText.style.display = "block";
-            loadImage(currentImage);
-        })
+        reloadBtn.addEventListener("click", () => showPhoto(currentImage));
     </script>
     <script async src=demo2.js></script>
 </body>
