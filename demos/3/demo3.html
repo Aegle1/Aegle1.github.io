@@ -38,6 +38,9 @@
     #openPhoto:hover { background: #0759af; }
     #openPhoto:disabled { opacity: .6; cursor: wait; }
 
+    #photoError { max-width: 36ch; color: #ffb4ab; }
+    #photoError:not(:empty) { margin-top: 16px; }
+
     /* Modal Styles */
     .modal {
         display: flex;
@@ -134,6 +137,7 @@
     <button id="openPhoto" disabled>Open local JPEG</button>
     <input id="photoFile" type="file" accept="image/jpeg,.jpg,.jpeg" hidden>
     <small>Your photo stays on this device.</small>
+    <div id="photoError" role="alert"></div>
   </main>
 
   <!-- Modal -->
@@ -165,7 +169,6 @@
         </div>
     </div>
 
-    <script src="local-photo.js"></script>
     <script>
         const modal = document.getElementById("modal");
         const canvasElement = document.getElementById('canvas');
@@ -174,21 +177,7 @@
         const closeBtn = document.getElementById("closeBtn");
         const fullscreenBtn = document.getElementById("fullscreenBtn")
         const reloadBtn = document.getElementById("reloadBtn")
-        let currentImage;
         let loadImage;
-
-        function showPhoto(url) {
-            if (!loadImage) return;
-            currentImage = url;
-            document.querySelector("main").inert = true;
-            modal.classList.add("open");
-            closeBtn.focus();
-            canvasElement.style.visibility = "hidden";
-            loadingText.textContent = "Loading...";
-            loadingText.style.display = "block";
-            loadImage(url);
-        }
-        const releasePhoto = setupLocalPhoto(showPhoto);
 
         var Module = {
             canvas: canvasElement
@@ -216,6 +205,7 @@
         }
 
         function onImageReady() {
+            finishLoading();
             canvasElement.style.visibility = "";
             loadingText.style.display = "none";
         }
@@ -225,7 +215,7 @@
         }
 
         function onImageLoadFailure() {
-            loadingText.textContent = "Could not open this photo.";
+            if (currentImage) closePhoto("Could not open this photo. Try a JPEG with valid Photo Sphere metadata.");
         }
 
         function onImageLoading(percent) {
@@ -238,18 +228,6 @@
             document.getElementById("openPhoto").disabled = false;
         };
 
-        closeBtn.addEventListener("click", () => {
-            canvasElement.style.visibility = "hidden";
-            modal.classList.remove("open");
-            releasePhoto();
-            currentImage = undefined;
-            document.querySelector("main").inert = false;
-            document.getElementById("openPhoto").focus();
-            if (document.fullscreenElement) {
-                document.exitFullscreen();
-            }
-        });
-
         fullscreenBtn.addEventListener("click", function (e) {
             if (!document.fullscreenElement) {
                 modal.requestFullscreen();
@@ -259,8 +237,8 @@
             }
         })
 
-        reloadBtn.addEventListener("click", () => showPhoto(currentImage));
     </script>
+    <script src="local-photo.js"></script>
     <script async src="demo3.js"></script>
 </body>
 </html>
